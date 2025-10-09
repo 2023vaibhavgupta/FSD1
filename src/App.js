@@ -7,6 +7,7 @@ import SignIn from "./pages/SignIn";
 import Profile from "./pages/Profile";
 import Questions from "./pages/Questions";
 import Contact from "./pages/Contact";
+import ChatBox from "./components/ChatBox";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/questions/:tech" element={<Questions />} />
         <Route path="/contact" element={<Contact />} />
       </Routes>
+      <ChatBox />
     </Router>
   );
 }

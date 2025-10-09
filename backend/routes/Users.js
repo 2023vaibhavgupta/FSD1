@@ -1,21 +1,27 @@
 const express = require("express");
 const User = require("../models/User");
+const auth = require("../middleware/auth");
 const router = express.Router();
 
-// Get a user by ID (for profile)
-router.get("/:id", async (req, res) => {
+// Get a user by ID (protected)
+router.get("/:id", auth(), async (req, res, next) => {
   try {
+    // Only allow the user to access their own data or admin
+    if (req.user.id !== req.params.id && req.user.role !== "admin")
+      return res.status(403).json({ message: "Not authorized" });
     const user = await User.findById(req.params.id).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json({ user });
   } catch (err) {
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 });
 
-// Update user profile
-router.put("/:id", async (req, res) => {
+// Update user profile (protected)
+router.put("/:id", auth(), async (req, res, next) => {
   try {
+    if (req.user.id !== req.params.id && req.user.role !== "admin")
+      return res.status(403).json({ message: "Not authorized" });
     const { name, email, bio, avatar } = req.body;
     const user = await User.findByIdAndUpdate(
       req.params.id,
@@ -25,7 +31,7 @@ router.put("/:id", async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json({ user });
   } catch (err) {
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 });
 
